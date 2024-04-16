@@ -1,0 +1,30 @@
+[client]
+port                    = 3306
+default-character-set   = utf8
+
+
+[mysqld]
+user                    = mysql
+port                    = 3306
+sql_mode                = "NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION"
+max_allowed_packet      = 31457280
+
+default-storage-engine  = MyISAM
+default-authentication-plugin   = mysql_native_password
+character-set-server    = utf8
+collation-server        = utf8_unicode_ci
+init_connect            = 'SET NAMES utf8'
+
+disable-log-bin
+skip-character-set-client-handshake
+explicit_defaults_for_timestamp
+
+slow_query_log
+long_query_time         = 3
+slow-query-log-file     = /var/lib/mysql/mysql.slow.log
+log-error               = /var/lib/mysql/mysql.error.log
+
+default-time-zone       = '+8:00'
+
+[mysql]
+default-character-set   = utf8

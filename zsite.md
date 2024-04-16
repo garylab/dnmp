@@ -1,0 +1,1 @@
+> cp -r /www/dnmp/services/openresty/extensions/lua-resty-http/lib/resty/*   /usr/local/openresty/lualib/resty/

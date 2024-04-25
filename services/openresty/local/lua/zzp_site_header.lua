@@ -11,11 +11,12 @@ elseif type(xtoken) == 'table' then
 end
 
 
-if host == "www.zzpsiteprod.cc" then
+
+if host == "ydylprod.cc" then
 	apiconsole = "http://api.71360.com/api/app/obor-nginx-php/tweb_test/Home/getHeader"
 	redis_host ='61.155.161.124'
 else
-	apiconsole = "https://preportal.dhrforce.com/api/site-admin-api/admin_test/Home/getHeader"
+	apiconsole = "http://preportal.dhrforce.com/api/site-admin-api/admin_test/Home/getHeader"
 	redis_host ='172.31.253.81'
 end
 
@@ -29,7 +30,7 @@ if headers['x-token'] ~= '' then
 	end
 	cache:auth('adl1_aaaaJz0HlOdVSDXcZ1f')
 
-	local account, err = cache:hget("zsite_x_token", token)
+	local account, err = cache:hget("zzp_account", token)
 	if account == ngx.null then
 		local httpc = http.new()
 		local res, err = httpc:request_uri(apiconsole, {

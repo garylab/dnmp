@@ -21,7 +21,7 @@ else
 end
 
 
-if headers['x-token'] ~= '' then
+if headers['dhr-token'] ~= '' then
 	local cache = redis.new()
 	cache:set_timeout(60000)
 	local ok, err = cache.connect(cache, redis_host, 6379)

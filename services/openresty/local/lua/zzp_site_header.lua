@@ -4,24 +4,18 @@ local headers = ngx.req.get_headers()
 local host = ngx.var.host
 local xtoken = headers['dhr-token']
 
-if type(xtoken) == 'string' then
-	token = xtoken
-elseif type(xtoken) == 'table' then
-	token = xtoken[2]
-end
-
 
 
 if host == "ydylprod.cc" then
 	apiconsole = "http://api.71360.com/api/app/obor-nginx-php/tweb_test/Home/getHeader"
 	redis_host ='61.155.161.124'
 else
-	apiconsole = "http://preportal.dhrforce.com/api/site-admin-api/admin_test/Home/getHeader"
+	apiconsole = "https://preportal.dhrforce.com/api/site-admin-api/admin_test/Home/getHeader"
 	redis_host ='172.31.253.81'
 end
 
 
-if headers['dhr-token'] ~= '' then
+if headers['dhr-Token'] ~= '' then
 	local cache = redis.new()
 	cache:set_timeout(60000)
 	local ok, err = cache.connect(cache, redis_host, 6379)
@@ -30,7 +24,7 @@ if headers['dhr-token'] ~= '' then
 	end
 	cache:auth('adl1_aaaaJz0HlOdVSDXcZ1f')
 
-	local account, err = cache:hget("zzp_account", token)
+	local account, err = cache:hget("zzp_account", xtoken)
 	if account == ngx.null then
 		local httpc = http.new()
 		local res, err = httpc:request_uri(apiconsole, {

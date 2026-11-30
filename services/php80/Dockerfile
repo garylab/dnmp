@@ -24,13 +24,10 @@ RUN apk --no-cache add tzdata \
     && echo "$TZ" > /etc/timezone
 
 
-# Fix: https://github.com/docker-library/php/issues/240
-RUN apk add gnu-libiconv libstdc++ --no-cache --repository http://${CONTAINER_PACKAGE_URL}/alpine/edge/community/ --allow-untrusted
-ENV LD_PRELOAD /usr/lib/preloadable_libiconv.so php
-
+# PHP 8.4 (Alpine >= 3.20) 不再需要 gnu-libiconv preload 补丁
 
 # Install composer and change it's cache home
-RUN curl -o /usr/bin/composer https://${COMPOSER_URL}/composer/composer.phar \
+RUN curl --http1.1 -fSL --retry 3 -o /usr/bin/composer https://${COMPOSER_URL}/composer/composer.phar \
     && chmod +x /usr/bin/composer
 ENV COMPOSER_HOME=/tmp/composer
 

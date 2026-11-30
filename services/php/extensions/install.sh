@@ -401,14 +401,21 @@ if [[ -z "${EXTENSIONS##*,protobuf,*}" ]]; then
 fi
 
 if [[ -z "${EXTENSIONS##*,yac,*}" ]]; then
+    echo "---------- Install yac ----------"
     isPhpVersionGreaterOrEqual 7 0
     if [[ "$?" = "1" ]]; then
-        echo "---------- Install yac ----------"
+        # yac 2.x 要求 PHP >= 7.0
         printf "\n" | pecl install yac-2.0.2
-        docker-php-ext-enable yac
     else
-        echo "yar requires PHP >= 7.0.0, installed version is ${PHP_VERSION}"
+        # PHP 5.x 只能装 yac 0.9.2（2.x 的 package.xml 声明 <min>7.0.0</min>）
+        # 注意：pecl 的 out-of-tree(VPATH) 构建会在 storage/ 子目录失败，
+        # 改用 in-tree 手动构建：phpize && configure && make && make install
+        curl -SL -o /tmp/yac.tgz https://pecl.php.net/get/yac-0.9.2.tgz \
+        && mkdir -p yac \
+        && tar -xzf /tmp/yac.tgz -C yac --strip-components=1 \
+        && ( cd yac && phpize && ./configure && make ${MC} && make install )
     fi
+    docker-php-ext-enable yac
 fi
 
 if [[ -z "${EXTENSIONS##*,yar,*}" ]]; then
@@ -521,7 +528,12 @@ fi
 
 if [[ -z "${EXTENSIONS##*,redis,*}" ]]; then
     echo "---------- Install redis ----------"
-    installExtensionFromTgz redis-5.3.7
+    # redis 5.x 要求 PHP >= 7.0，PHP 5.6 只能用 4.3.0，否则编译失败
+    if [[ "$(php -r 'echo PHP_MAJOR_VERSION;')" -lt 7 ]]; then
+        installExtensionFromTgz redis-4.3.0
+    else
+        installExtensionFromTgz redis-5.3.7
+    fi
 fi
 
 if [[ -z "${EXTENSIONS##*,apcu,*}" ]]; then
